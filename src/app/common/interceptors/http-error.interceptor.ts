@@ -29,22 +29,34 @@ export const httpErrorInterceptor: HttpInterceptorFn = (req, next) => {
               "Se produjo un error interno en el servidor.";
             errorCodigo = "500";
             break;
-          default:
-            let objError = error.error;
-            if (objError.hasOwnProperty("error")) {
-              errorCodigo = objError.codigo;
-              errorMensaje = objError.error;
-            }
-            if (objError.hasOwnProperty("mensaje")) {
-              errorCodigo = objError.codigo;
-              errorMensaje = `${objError.mensaje}\n`;
-            }
-            if (objError.hasOwnProperty("validaciones")) {
-              for (const key in objError.validaciones) {
-                errorMensaje += `${key}: ${objError.validaciones[key]}`;
+          default: {
+            const objError = error.error;
+            if (objError && typeof objError === "object") {
+              if (objError.hasOwnProperty("error")) {
+                errorCodigo = objError.codigo;
+                errorMensaje = objError.error;
+              }
+              if (objError.hasOwnProperty("mensaje")) {
+                errorCodigo = objError.codigo;
+                errorMensaje = `${objError.mensaje}\n`;
+              }
+              if (objError.hasOwnProperty("validaciones")) {
+                for (const key in objError.validaciones) {
+                  errorMensaje += `${key}: ${objError.validaciones[key]}`;
+                }
+              }
+              if (objError.hasOwnProperty("detail")) {
+                errorMensaje = objError.detail;
               }
             }
+            if (errorMensaje.trim() === "") {
+              errorMensaje =
+                typeof objError === "string" && objError
+                  ? objError
+                  : "No se pudo completar la operación.";
+            }
             break;
+          }
         }
 
         const errorTitulo = errorCodigo ? `Código de error:  ${errorCodigo}` : "Error";
