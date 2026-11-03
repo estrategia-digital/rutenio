@@ -175,7 +175,7 @@ export default class ConductoresEnRutaComponent implements OnInit, OnDestroy {
           this.consultarLista();
           this.consultarConversacion(c.conductor_id);
         },
-        error: () => {},
+        error: () => this.consultarLista(),
       });
   }
 
