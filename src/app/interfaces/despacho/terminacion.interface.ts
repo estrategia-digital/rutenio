@@ -19,6 +19,13 @@ export interface TerminacionPreview {
   total_guias: number;
   entregadas: number;
   con_novedad: number;
+  re_despachadas: number;
   porcentaje: number;
   detalle_novedades: TerminacionNovedad[];
+  detalle_redespacho: TerminacionRedespacho[];
+}
+
+export interface TerminacionRedespacho {
+  numero: number | null;
+  destinatario: string | null;
 }
