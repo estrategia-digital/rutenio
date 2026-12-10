@@ -33,6 +33,12 @@ const RECHAZOS_CONOCIDOS: {
   accion: string;
 }[] = [
   {
+    patron: /ya tiene una novedad registrada/i,
+    motivo: 'La guía ya tiene una novedad en Complemento (admite una sola).',
+    accion:
+      'No requiere acción: Complemento acepta una sola novedad por guía; esta queda marcada como no sincronizable.',
+  },
+  {
     patron: /no esta despachada/i,
     motivo: 'La guía aún no está despachada en Complemento.',
     accion:
@@ -112,7 +118,7 @@ export class SincronizacionComplementoComponent implements OnInit {
       .sincronizar(reiniciarDescartadas)
       .pipe(
         expand((res) =>
-          res.procesadas > 0 && (res.sin_procesar ?? 0) > 0
+          (res.sin_procesar ?? 0) > 0 && !res.conexion_error
             ? this.config.sincronizar(false)
             : EMPTY
         ),

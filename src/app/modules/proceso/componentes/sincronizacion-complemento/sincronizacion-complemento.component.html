@@ -5,7 +5,7 @@
   <div class="card-body flex flex-col gap-5">
     <p class="text-sm text-gray-600">{{ config.descripcion }}</p>
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
       <div class="rounded-lg border border-gray-200 p-4">
         <div class="text-2xl font-semibold text-gray-800">
           {{ resumen$()?.pendientes ?? '—' }}
@@ -17,7 +17,15 @@
           {{ resumen$()?.descartadas ?? '—' }}
         </div>
         <div class="mt-1 text-xs text-gray-500">
-          Descartadas tras 5 intentos
+          Con rechazo (se reintentan solas)
+        </div>
+      </div>
+      <div class="rounded-lg border border-gray-200 p-4">
+        <div class="text-2xl font-semibold text-gray-800">
+          {{ resumen$()?.terminal ?? '—' }}
+        </div>
+        <div class="mt-1 text-xs text-gray-500">
+          No sincronizables (duplicado en Complemento)
         </div>
       </div>
     </div>
@@ -50,9 +58,10 @@
           class="flex items-center justify-between gap-4 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700"
         >
           <span>
-            {{ resumen.descartadas }} {{ config.unidad }} fueron descartadas
-            tras 5 rechazos de Complemento (ej. guía sin despachar).
-            Corríjalas en Complemento y reinténtelas.
+            {{ resumen.descartadas }} {{ config.unidad }} tienen rechazo de
+            Complemento (ej. guía aún sin despachar). Se reintentan solas; al
+            despacharlas en Complemento entran en la próxima sincronización.
+            Puede forzar el reintento ahora.
           </span>
           <app-button
             [texto]="'Reintentar descartadas'"

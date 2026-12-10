@@ -12,11 +12,13 @@ export interface SincronizacionRespuesta {
   fallidas: SincronizacionFallida[];
   sin_procesar?: number;
   descartadas?: number;
+  conexion_error?: boolean;
 }
 
 export interface SincronizacionResumen {
   pendientes: number;
   descartadas: number;
+  terminal?: number;
   lote: number;
 }
 
