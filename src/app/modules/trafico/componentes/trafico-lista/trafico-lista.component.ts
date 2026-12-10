@@ -69,6 +69,8 @@ import { FiltroComponent } from '../../../../common/components/ui/filtro/filtro.
 import { FiltroBaseService } from '../../../../common/components/filtros/filtro-base/services/filtro-base.service';
 import { HttpService } from '../../../../common/services/http.service';
 import { MapaThemeService } from '../../../../common/services/mapa-theme.service';
+import { SatrackApiService } from '../../../satrack/servicios/satrack-api.service';
+import { SatrackPosicion } from '../../../satrack/interfaces/satrack.interface';
 
 interface CustomMarker {
   position: google.maps.LatLngLiteral;
@@ -134,8 +136,11 @@ export default class TraficoListaComponent
   private _filterTransformerService = inject(FilterTransformerService);
   private _filtroBaseService = inject(FiltroBaseService);
   public mapaTheme = inject(MapaThemeService);
+  private _satrackApiService = inject(SatrackApiService);
   public TRAFICO_LISTA_FILTERS = TRAFICO_LISTA_FILTERS;
   public accesoSatrack$ = this.store.select(obtenerAccesoSatrack);
+  public satrackPorPlaca = signal<Record<string, SatrackPosicion>>({});
+  private _accesoSatrack = false;
 
   public visitaSeleccionada: Visita;
   public despachoSeleccionado: Despacho;
@@ -231,6 +236,10 @@ export default class TraficoListaComponent
     this.consultarLista();
     this._iniciarPollingAlertas();
     this._consultarSinDespachar();
+    this.accesoSatrack$.pipe(takeUntil(this.destroy$)).subscribe((acceso) => {
+      this._accesoSatrack = acceso;
+      if (acceso) this._consultarSatrack();
+    });
     this._buscar$
       .pipe(
         debounceTime(350),
@@ -302,6 +311,24 @@ export default class TraficoListaComponent
   /** Reconsulta la alerta de sin-despachar (tras rutear/asignar cambia el pool). */
   recargarSinDespachar(): void {
     this._consultarSinDespachar();
+  }
+
+  private _consultarSatrack(): void {
+    if (!this._accesoSatrack) return;
+    this._satrackApiService
+      .obtenerUbicacion()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (respuesta) => {
+          const mapa: Record<string, SatrackPosicion> = {};
+          for (const posicion of respuesta.posiciones || []) {
+            mapa[posicion.placa] = posicion;
+          }
+          this.satrackPorPlaca.set(mapa);
+          this.changeDetectorRef.detectChanges();
+        },
+        error: () => {},
+      });
   }
 
   irAVisitasSinDespachar(): void {
@@ -430,6 +457,7 @@ export default class TraficoListaComponent
             this.alerta.mensajaExitoso('Lista actualizada.', 'Operación exitosa');
           }
 
+          this._consultarSatrack();
           this.changeDetectorRef.detectChanges();
         },
         error: (error) => {
