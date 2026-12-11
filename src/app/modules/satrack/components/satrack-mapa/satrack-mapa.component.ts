@@ -43,6 +43,7 @@ export default class SatrackMapaComponent implements OnInit {
 
   centro = CENTRO_DEFECTO;
   zoom = 12;
+  private _encuadrado = false;
 
   opcionesMapa: google.maps.MapOptions = {
     disableDefaultUI: false,
@@ -82,7 +83,10 @@ export default class SatrackMapaComponent implements OnInit {
       this.cache = resp.cache;
       this.posiciones = (resp.posiciones || []).filter((p) => p.latitud != null && p.longitud != null);
       this.ultimaActualizacion = new Date();
-      this._centrar();
+      if (!this._encuadrado) {
+        this._centrar();
+        this._encuadrado = true;
+      }
     }
     this._cdr.markForCheck();
   }
@@ -131,7 +135,7 @@ export default class SatrackMapaComponent implements OnInit {
 
   etiqueta(p: SatrackPosicion): google.maps.MarkerLabel {
     return {
-      text: p.placa,
+      text: this.seleccionada?.placa === p.placa ? p.placa : ' ',
       color: this.mapaTheme.esDark() ? '#e5e7eb' : '#111827',
       fontSize: '11px',
       fontWeight: '600',
@@ -146,6 +150,7 @@ export default class SatrackMapaComponent implements OnInit {
 
   refrescar(): void {
     this.cargando = true;
+    this._encuadrado = false;
     this._cdr.markForCheck();
     this._api
       .obtenerUbicacion()

@@ -215,6 +215,9 @@
               <i class="ki-filled ki-arrow-down text-xs ms-1 opacity-30"></i>
               }
             </th>
+            @if (accesoSatrack$ | async) {
+            <th>Detenido</th>
+            }
             <th>Conductor</th>
             <th style="text-align: center">Progreso</th>
             <th></th>
@@ -238,6 +241,34 @@
             <td>
               {{ despacho.fecha_ubicacion | formatFecha : "Y-m-d H:i (24h)" }}
             </td>
+            @if (accesoSatrack$ | async) {
+            <td>
+              @if (satrackPorPlaca()[despacho.vehiculo__placa]; as gps) {
+                <button
+                  type="button"
+                  (click)="abrirGps(despacho)"
+                  title="Ver en el mapa y contactar"
+                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium cursor-pointer transition hover:ring-2 hover:ring-offset-1 hover:ring-blue-300"
+                  [ngClass]="
+                    (gps.ignicion === 1 && (gps.velocidad || 0) > 0)
+                      ? 'bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-400'
+                      : (gps.minutos_mismo_sitio || 0) >= 30
+                        ? 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-400'
+                        : 'bg-gray-100 text-gray-600 dark:bg-gray-500/15 dark:text-gray-400'
+                  "
+                >
+                  <i class="ki-filled ki-geolocation text-[11px]"></i>
+                  @if (gps.ignicion === 1 && (gps.velocidad || 0) > 0) {
+                    En movimiento
+                  } @else {
+                    Detenido {{ gps.minutos_mismo_sitio | number : "1.0-0" }} min
+                  }
+                </button>
+              } @else {
+              <span class="text-gray-300">—</span>
+              }
+            </td>
+            }
             <td>
               @if (despacho.conductor_id) {
                 <span
@@ -1061,6 +1092,113 @@
           </li>
         }
       </ol>
+    }
+  </section>
+</app-modal-standard>
+
+<app-modal-standard modalId="trafico-gps-modal" title="Ubicación GPS en vivo" size="2xl">
+  <section modal-body>
+    @if (getModalInstaceState('trafico-gps-modal') | async) {
+    @if (gpsPosicion(); as gps) {
+    <div class="flex flex-col gap-4">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <div class="flex items-center gap-2">
+          <i class="ki-filled ki-delivery text-blue-500 text-lg"></i>
+          <span class="font-semibold text-gray-800 text-[15px]">{{ gpsDespacho()?.vehiculo__placa }}</span>
+          <span
+            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium"
+            [ngClass]="
+              enMovimientoGps(gps)
+                ? 'bg-green-100 text-green-700'
+                : (gps.minutos_mismo_sitio || 0) >= 30
+                  ? 'bg-red-100 text-red-700'
+                  : 'bg-gray-100 text-gray-600'
+            "
+          >
+            <i class="ki-filled ki-geolocation text-[11px]"></i>{{ estadoGps(gps) }}
+          </span>
+        </div>
+        <span class="text-xs text-gray-400" *ngIf="gps.fecha_generacion">
+          Reporte: {{ gps.fecha_generacion }}
+        </span>
+      </div>
+
+      <div class="rounded-lg overflow-hidden border border-gray-200" style="height: 320px">
+        <google-map
+          height="100%"
+          width="100%"
+          [center]="gpsCenter"
+          [zoom]="15"
+          (mapInitialized)="onGpsMapReady($event)"
+          [options]="{ styles: mapaTheme.styles(), streetViewControl: false, mapTypeControl: false }"
+        >
+          <map-marker [position]="gpsCenter"></map-marker>
+        </google-map>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+        <div>
+          <p class="text-xs text-gray-500">Motor</p>
+          <p class="font-semibold">{{ gps.ignicion === 1 ? 'Encendido' : 'Apagado' }}</p>
+        </div>
+        <div>
+          <p class="text-xs text-gray-500">Velocidad</p>
+          <p class="font-semibold">{{ gps.velocidad ?? 0 }} km/h</p>
+        </div>
+        <div>
+          <p class="text-xs text-gray-500">Ciudad</p>
+          <p class="font-semibold">{{ gps.ciudad || '—' }}</p>
+        </div>
+        <div>
+          <p class="text-xs text-gray-500">Detenido</p>
+          <p class="font-semibold">
+            {{ gps.minutos_mismo_sitio != null ? (gps.minutos_mismo_sitio | number : '1.0-0') + ' min' : '—' }}
+          </p>
+        </div>
+      </div>
+      <div *ngIf="gps.direccion" class="text-sm">
+        <span class="text-gray-500">Dirección:</span> {{ gps.direccion }}
+      </div>
+
+      <div class="border-t border-gray-100 pt-3">
+        <p class="text-xs text-gray-500 mb-2">
+          Comunicación con el conductor
+          <span *ngIf="gpsDespacho()?.conductor_nombre" class="text-gray-700 font-medium">· {{ gpsDespacho()?.conductor_nombre }}</span>
+          <span *ngIf="!gpsDespacho()?.conductor_id" class="text-amber-600">· sin conductor asignado</span>
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            (click)="llamarConductor(gpsDespacho()!)"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-[13px] font-medium rounded-lg border transition bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
+          >
+            <i class="ki-filled ki-phone"></i> Llamar
+          </button>
+          <button
+            type="button"
+            (click)="consultarSeguimiento(gpsDespacho()!)"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-[13px] font-medium rounded-lg border transition bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100"
+          >
+            <i class="ki-filled ki-questionnaire-tablet"></i> ¿Cómo va?
+          </button>
+          <button
+            type="button"
+            (click)="iniciarAgente(gpsDespacho()!.id)"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-[13px] font-medium rounded-lg border transition bg-green-50 text-green-700 border-green-200 hover:bg-green-100"
+          >
+            <i class="ki-filled ki-messages"></i> Agente WhatsApp
+          </button>
+          <button
+            type="button"
+            (click)="verSeguimientoGps()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-[13px] font-medium rounded-lg border transition bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
+          >
+            <i class="ki-filled ki-time"></i> Ver seguimiento
+          </button>
+        </div>
+      </div>
+    </div>
+    }
     }
   </section>
 </app-modal-standard>

@@ -69,6 +69,8 @@ import { FiltroComponent } from '../../../../common/components/ui/filtro/filtro.
 import { FiltroBaseService } from '../../../../common/components/filtros/filtro-base/services/filtro-base.service';
 import { HttpService } from '../../../../common/services/http.service';
 import { MapaThemeService } from '../../../../common/services/mapa-theme.service';
+import { SatrackApiService } from '../../../satrack/servicios/satrack-api.service';
+import { SatrackPosicion } from '../../../satrack/interfaces/satrack.interface';
 
 interface CustomMarker {
   position: google.maps.LatLngLiteral;
@@ -134,8 +136,15 @@ export default class TraficoListaComponent
   private _filterTransformerService = inject(FilterTransformerService);
   private _filtroBaseService = inject(FiltroBaseService);
   public mapaTheme = inject(MapaThemeService);
+  private _satrackApiService = inject(SatrackApiService);
   public TRAFICO_LISTA_FILTERS = TRAFICO_LISTA_FILTERS;
   public accesoSatrack$ = this.store.select(obtenerAccesoSatrack);
+  public satrackPorPlaca = signal<Record<string, SatrackPosicion>>({});
+  private _accesoSatrack = false;
+  public gpsDespacho = signal<Despacho | null>(null);
+  public gpsPosicion = signal<SatrackPosicion | null>(null);
+  public gpsCenter: google.maps.LatLngLiteral = DEFAULT_MAP_CENTER;
+  private gpsMap?: google.maps.Map;
 
   public visitaSeleccionada: Visita;
   public despachoSeleccionado: Despacho;
@@ -231,6 +240,10 @@ export default class TraficoListaComponent
     this.consultarLista();
     this._iniciarPollingAlertas();
     this._consultarSinDespachar();
+    this.accesoSatrack$.pipe(takeUntil(this.destroy$)).subscribe((acceso) => {
+      this._accesoSatrack = acceso;
+      if (acceso) this._consultarSatrack();
+    });
     this._buscar$
       .pipe(
         debounceTime(350),
@@ -302,6 +315,72 @@ export default class TraficoListaComponent
   /** Reconsulta la alerta de sin-despachar (tras rutear/asignar cambia el pool). */
   recargarSinDespachar(): void {
     this._consultarSinDespachar();
+  }
+
+  tieneGps(despacho: Despacho): boolean {
+    return !!this.satrackPorPlaca()[despacho.vehiculo__placa];
+  }
+
+  estadoGps(pos: SatrackPosicion): string {
+    if (pos.ignicion === 1 && (pos.velocidad || 0) > 0) return 'En movimiento';
+    return pos.minutos_mismo_sitio != null
+      ? `Detenido ${Math.round(pos.minutos_mismo_sitio)} min`
+      : 'Detenido';
+  }
+
+  enMovimientoGps(pos: SatrackPosicion): boolean {
+    return pos.ignicion === 1 && (pos.velocidad || 0) > 0;
+  }
+
+  abrirGps(despacho: Despacho): void {
+    const pos = this.satrackPorPlaca()[despacho.vehiculo__placa];
+    if (!pos || pos.latitud == null || pos.longitud == null) return;
+    this.gpsDespacho.set(despacho);
+    this.gpsPosicion.set(pos);
+    this.gpsCenter = { lat: Number(pos.latitud), lng: Number(pos.longitud) };
+    this.openModal('trafico-gps-modal');
+    setTimeout(() => {
+      if (this.gpsMap) {
+        google.maps.event.trigger(this.gpsMap, 'resize');
+        this.gpsMap.setCenter(this.gpsCenter);
+      }
+    }, 300);
+    this.changeDetectorRef.detectChanges();
+  }
+
+  onGpsMapReady(map: google.maps.Map): void {
+    this.gpsMap = map;
+  }
+
+  cerrarGps(): void {
+    this.closeModal('trafico-gps-modal');
+    this.gpsDespacho.set(null);
+    this.gpsPosicion.set(null);
+  }
+
+  verSeguimientoGps(): void {
+    const despacho = this.gpsDespacho();
+    if (!despacho) return;
+    this.cerrarGps();
+    this.abrirSeguimiento(despacho.id);
+  }
+
+  private _consultarSatrack(): void {
+    if (!this._accesoSatrack) return;
+    this._satrackApiService
+      .obtenerUbicacion()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (respuesta) => {
+          const mapa: Record<string, SatrackPosicion> = {};
+          for (const posicion of respuesta.posiciones || []) {
+            mapa[posicion.placa] = posicion;
+          }
+          this.satrackPorPlaca.set(mapa);
+          this.changeDetectorRef.detectChanges();
+        },
+        error: () => {},
+      });
   }
 
   irAVisitasSinDespachar(): void {
@@ -430,6 +509,7 @@ export default class TraficoListaComponent
             this.alerta.mensajaExitoso('Lista actualizada.', 'Operación exitosa');
           }
 
+          this._consultarSatrack();
           this.changeDetectorRef.detectChanges();
         },
         error: (error) => {
