@@ -113,6 +113,20 @@ export class DespachoApiService {
     });
   }
 
+  iniciarRuta(id: number) {
+    return this._httpService.post<{
+      mensaje: string;
+      notificaciones: {
+        enviado: boolean;
+        razon: string;
+        mensaje: string | null;
+        destinatarios: number;
+      };
+    }>(`ruteo/despacho/iniciar-ruta/`, {
+      id,
+    });
+  }
+
   anular(id: number) {
     return this._httpService.post<{ mensaje: string }>(
       `ruteo/despacho/anular/`,

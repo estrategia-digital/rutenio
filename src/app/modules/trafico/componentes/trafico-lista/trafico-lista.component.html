@@ -357,6 +357,18 @@
                     <div class="menu-dropdown w-48 py-2">
                       <div class="menu-item" data-menu-dismiss="true">
                         <button
+                          (click)="avisarClientes(despacho)"
+                          class="menu-link"
+                        >
+                          <span class="menu-icon">
+                            <i class="ki-filled ki-message-notify"></i>
+                          </span>
+                          <span class="menu-title">Avisar a clientes (en camino)</span>
+                        </button>
+                      </div>
+
+                      <div class="menu-item" data-menu-dismiss="true">
+                        <button
                           (click)="iniciarTerminacion(despacho.id)"
                           class="menu-link"
                         >

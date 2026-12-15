@@ -132,7 +132,7 @@ export default class VisitaFormularioComponent
 
   public guardando = false;
   // El aviso de WhatsApp solo aplica si el contenedor tiene las notificaciones
-  // habilitadas; si no, no se envia nada al aprobar y el aviso enganiaria.
+  // habilitadas; si no, no se envia nada y el aviso enganiaria.
   public accesoWhatsappNotificaciones = false;
 
   /** True si el telefono actual cumple formato y ademas parece celular CO (recibira WhatsApp). */

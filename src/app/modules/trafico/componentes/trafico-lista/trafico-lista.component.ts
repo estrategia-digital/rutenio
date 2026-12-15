@@ -648,6 +648,39 @@ export default class TraficoListaComponent
       });
   }
 
+  async avisarClientes(despacho: Despacho) {
+    const r = await this.alerta.confirmar({
+      titulo: 'Avisar a los clientes',
+      texto:
+        'Se enviará un WhatsApp a los destinatarios pendientes avisando que su pedido va en camino.',
+      textoBotonCofirmacion: 'Enviar avisos',
+      colorConfirmar: 'blue',
+    });
+    if (!r.isConfirmed) return;
+    this._despachoApiService
+      .iniciarRuta(despacho.id)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (respuesta) => {
+          const notif = respuesta?.notificaciones;
+          if (notif?.enviado) {
+            const n = notif.destinatarios;
+            this.alerta.mensajaExitoso(
+              n > 0
+                ? `Avisos en cola para ${n} destinatario(s).`
+                : 'No hay destinatarios con teléfono válido.',
+              'Avisos enviados'
+            );
+          } else {
+            this.alerta.mensajeInformativo(
+              'No se enviaron avisos',
+              notif?.mensaje || notif?.razon || 'WhatsApp no disponible.'
+            );
+          }
+        },
+      });
+  }
+
   // Check-in EN LA APP (distinto del agente WhatsApp de arriba): le manda al
   // conductor la consulta "¿cómo va el viaje?" con opciones; su respuesta queda
   // como registro de seguimiento del viaje. El conductor la ve en la app.
