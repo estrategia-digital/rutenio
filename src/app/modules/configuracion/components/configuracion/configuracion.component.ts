@@ -78,7 +78,7 @@ export default class ConfiguracionComponent extends General implements OnDestroy
     },
     rut_whatsapp_habilitado: {
       titulo: 'Notificaciones WhatsApp',
-      descripcion: 'Se enviarán notificaciones WhatsApp a los destinatarios al aprobar despachos. Requiere tener configurada la conexión con WhatsApp.',
+      descripcion: 'Habilita avisar a los destinatarios por WhatsApp. El envío es manual desde Tráfico ("Avisar a clientes"), no automático al aprobar. Requiere tener configurada la conexión con WhatsApp.',
       confirmar: true,
     },
     rut_alerta_parada_activa: {
