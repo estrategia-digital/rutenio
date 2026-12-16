@@ -13,13 +13,15 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { filter, interval, startWith, Subject, switchMap, takeUntil } from 'rxjs';
+import { debounceTime, filter, interval, merge, startWith, Subject, switchMap, takeUntil } from 'rxjs';
 import { MensajeriaApiService } from '../../servicios/mensajeria-api.service';
 import { Conversacion } from '../../interfaces/conversacion.interface';
 import { Mensaje } from '../../interfaces/mensaje.interface';
 import { AlertaService } from '../../../../common/services/alerta.service';
 import { NuevaConversacionModalComponent } from '../nueva-conversacion-modal/nueva-conversacion-modal.component';
 import { EnviarPlantillaModalComponent } from '../enviar-plantilla-modal/enviar-plantilla-modal.component';
+
+type EstadoFiltro = 'abierta' | 'cerrada' | '';
 
 @Component({
   selector: 'app-mensajeria-inbox',
@@ -50,6 +52,8 @@ export default class InboxComponent implements OnInit, AfterViewChecked {
   controlTexto = new FormControl('');
   controlBusqueda = new FormControl('');
   soloApoyo = false;   // filtro: mostrar solo las que LOGY pasó a un asesor
+  estadoFiltro: EstadoFiltro = 'abierta';
+  private _recargar$ = new Subject<void>();
   modalNuevaAbierto = false;
   modalEnviarPlantillaAbierto = false;
 
@@ -65,11 +69,13 @@ export default class InboxComponent implements OnInit, AfterViewChecked {
   ];
 
   ngOnInit(): void {
-    interval(this.POLLING_MS).pipe(
-      startWith(0),
+    merge(
+      interval(this.POLLING_MS).pipe(startWith(0)),
+      this._recargar$,
+    ).pipe(
       // Pausar polling cuando la pestana esta oculta (ahorro de bateria/red).
       filter(() => this.pestanaVisible),
-      switchMap(() => this._api.listarConversaciones({ estado: 'abierta' })),
+      switchMap(() => this._api.listarConversaciones(this._paramsLista())),
       takeUntilDestroyed(this._destroyRef),
     ).subscribe({
       next: (resp) => {
@@ -86,6 +92,31 @@ export default class InboxComponent implements OnInit, AfterViewChecked {
         this._cdr.detectChanges();
       },
     });
+
+    this.controlBusqueda.valueChanges.pipe(
+      debounceTime(300),
+      takeUntilDestroyed(this._destroyRef),
+    ).subscribe(() => {
+      this.cargandoConversaciones = true;
+      this._recargar$.next();
+      this._cdr.detectChanges();
+    });
+  }
+
+  private _paramsLista(): Record<string, string> {
+    const params: Record<string, string> = {};
+    if (this.estadoFiltro) params['estado'] = this.estadoFiltro;
+    const busqueda = (this.controlBusqueda.value || '').trim();
+    if (busqueda) params['search'] = busqueda;
+    return params;
+  }
+
+  cambiarEstado(estado: EstadoFiltro): void {
+    if (this.estadoFiltro === estado) return;
+    this.estadoFiltro = estado;
+    this.cargandoConversaciones = true;
+    this._recargar$.next();
+    this._cdr.detectChanges();
   }
 
   @HostListener('document:visibilitychange')
@@ -102,14 +133,8 @@ export default class InboxComponent implements OnInit, AfterViewChecked {
   }
 
   get conversacionesFiltradas(): Conversacion[] {
-    let lista = this.conversaciones;
-    if (this.soloApoyo) lista = lista.filter(c => c.requiere_apoyo);
-    const q = (this.controlBusqueda.value || '').trim().toLowerCase();
-    if (!q) return lista;
-    return lista.filter(c =>
-      (c.cliente_nombre || '').toLowerCase().includes(q) ||
-      c.cliente_telefono.includes(q)
-    );
+    if (this.soloApoyo) return this.conversaciones.filter(c => c.requiere_apoyo);
+    return this.conversaciones;
   }
 
   /** Cuántas conversaciones abiertas pidieron un asesor (para el badge del filtro). */
@@ -360,9 +385,4 @@ export default class InboxComponent implements OnInit, AfterViewChecked {
     return a.toDateString() !== b.toDateString();
   }
 
-  resumenUltimo(conv: Conversacion): string {
-    // Solo un placeholder — el API actual no entrega preview por conversación.
-    // Si después lo agregamos, cambiar acá.
-    return conv.cliente_telefono;
-  }
 }
