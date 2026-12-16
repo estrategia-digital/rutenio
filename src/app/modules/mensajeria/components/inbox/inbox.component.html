@@ -33,6 +33,30 @@
       </div>
     </div>
 
+    <div class="px-3 pb-2 flex items-center gap-1">
+      <button type="button" (click)="cambiarEstado('abierta')"
+              class="flex-1 text-[12px] font-medium rounded-full px-3 py-1 border transition"
+              [ngClass]="estadoFiltro === 'abierta'
+                ? 'bg-green-500 text-white border-green-500'
+                : 'bg-white dark:bg-gray-100 text-gray-600 border-gray-200 hover:border-green-300'">
+        Abiertas
+      </button>
+      <button type="button" (click)="cambiarEstado('cerrada')"
+              class="flex-1 text-[12px] font-medium rounded-full px-3 py-1 border transition"
+              [ngClass]="estadoFiltro === 'cerrada'
+                ? 'bg-green-500 text-white border-green-500'
+                : 'bg-white dark:bg-gray-100 text-gray-600 border-gray-200 hover:border-green-300'">
+        Cerradas
+      </button>
+      <button type="button" (click)="cambiarEstado('')"
+              class="flex-1 text-[12px] font-medium rounded-full px-3 py-1 border transition"
+              [ngClass]="estadoFiltro === ''
+                ? 'bg-green-500 text-white border-green-500'
+                : 'bg-white dark:bg-gray-100 text-gray-600 border-gray-200 hover:border-green-300'">
+        Todas
+      </button>
+    </div>
+
     <!-- Filtro: requieren apoyo (handoff de LOGY) -->
     <div class="px-3 pb-2">
       <button type="button" (click)="toggleSoloApoyo()"
@@ -119,7 +143,10 @@
                 </svg>
                 V#{{ conv.visita_id }}
               </span>
-              <span class="text-[12.5px] text-gray-500 truncate">{{ resumenUltimo(conv) }}</span>
+              <span class="text-[12.5px] text-gray-500 truncate">
+                <span *ngIf="conv.ultimo_mensaje_preview && conv.ultimo_mensaje_entrante === false"
+                      class="text-gray-400">✓ </span>{{ conv.ultimo_mensaje_preview || conv.cliente_telefono }}
+              </span>
             </div>
 
             <span *ngIf="conv.no_leidos > 0"

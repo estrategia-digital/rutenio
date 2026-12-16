@@ -14,6 +14,8 @@ export interface Conversacion {
   fecha_ventana_24h: string | null;
   fecha: string;
   fecha_actualizacion: string;
+  ultimo_mensaje_preview?: string | null;
+  ultimo_mensaje_entrante?: boolean;
 }
 
 export interface ListaConversaciones {
