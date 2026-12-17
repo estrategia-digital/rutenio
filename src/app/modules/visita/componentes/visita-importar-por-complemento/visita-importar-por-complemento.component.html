@@ -2,7 +2,7 @@
   <section class="mb-5">
     <div class="flex items-baseline gap-2 mb-2">
       <h4 class="text-sm font-semibold text-gray-800">1. ¿Qué importar?</h4>
-      <span class="text-xs text-gray-500">Origen y despacho de referencia</span>
+      <span class="text-xs text-gray-500">Origen y despacho opcional</span>
     </div>
 
     <div class="grid grid-cols-1 gap-3">
@@ -35,23 +35,17 @@
       </div>
 
       <div>
-        <app-label [required]="true">Código del despacho origen</app-label>
+        <app-label>Código del despacho origen <span class="text-gray-400 font-normal">(opcional)</span></app-label>
         <app-input
           [type]="'number'"
           [control]="formularioComplementos.controls.codigo_despacho"
           placeholder="Ej: 12345"
         ></app-input>
-        <span
-          *ngIf="formularioComplementos.controls.codigo_despacho.invalid && formularioComplementos.controls.codigo_despacho.touched"
-          class="text-danger text-xs block mt-1"
-        >
-          El código del despacho origen es obligatorio.
-        </span>
         <p class="text-[11px] text-gray-500 mt-1">
           <i class="ki-filled ki-information-2 text-blue-500 mr-0.5"></i>
-          Para <strong>Semántica</strong> este campo es lo que define qué
-          traer: el ID del despacho en el sistema origen. Los filtros de la
-          siguiente sección se aplican sobre ese conjunto.
+          Dejalo vacío para traer <strong>todas las guías pendientes</strong>
+          del sistema origen. Indicá un despacho solo si querés importar
+          únicamente ese lote.
         </p>
       </div>
     </div>
