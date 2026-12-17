@@ -1,4 +1,5 @@
-import { Component, HostBinding, OnInit, ElementRef } from '@angular/core';
+import { Component, HostBinding, OnInit, ElementRef, inject } from '@angular/core';
+import { MensajeriaBadgeService } from '../../modules/mensajeria/servicios/mensajeria-badge.service';
 import { Router, RouterLink, NavigationEnd } from '@angular/router';
 import { SidebarMenu, SidebarMenuItem } from '../../interfaces/general/sidebar/menu.interface';
 import { Store } from '@ngrx/store';
@@ -204,6 +205,8 @@ export class SidebarComponent extends General implements OnInit {
   public accesoSeguimiento = false;
   public permisos: Record<string, { ver: boolean; editar: boolean }> | null = null;
   private _destroy$ = new Subject<void>();
+  private _badge = inject(MensajeriaBadgeService);
+  public noLeidas$ = this._badge.noLeidas$;
 
   ngOnInit(): void {
     this.store
@@ -211,18 +214,21 @@ export class SidebarComponent extends General implements OnInit {
       .pipe(takeUntil(this._destroy$))
       .subscribe((esAdmin) => {
         this.esAdmin = !!esAdmin;
+        this._tryIniciarBadge();
       });
     this.store
       .select(obtenerEsSuperAdmin)
       .pipe(takeUntil(this._destroy$))
       .subscribe((es) => {
         this.esSuperAdmin = !!es;
+        this._tryIniciarBadge();
       });
     this.store
       .select(obtenerPermisos)
       .pipe(takeUntil(this._destroy$))
       .subscribe((p) => {
         this.permisos = p;
+        this._tryIniciarBadge();
       });
     this.store
       .select(obtenerAccesoSeguimiento)
@@ -237,6 +243,11 @@ export class SidebarComponent extends General implements OnInit {
   ngOnDestroy(): void {
     this._destroy$.next();
     this._destroy$.complete();
+  }
+
+  private _tryIniciarBadge(): void {
+    const item = this.sidebarMenu.find((m) => m.link === '/mensajeria');
+    if (item && this.puedeVerMenu(item)) this._badge.iniciar();
   }
 
   private tienePermisoVer(modulo?: string): boolean {

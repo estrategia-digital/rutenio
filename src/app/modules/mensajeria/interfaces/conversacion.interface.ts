@@ -24,3 +24,30 @@ export interface ListaConversaciones {
   previous: string | null;
   results: Conversacion[];
 }
+
+export type EstadoPedido = 'pendiente' | 'en_ruta' | 'entregado' | 'novedad';
+
+export interface PedidoConversacion {
+  visita_id: number;
+  numero: number | null;
+  documento: string | null;
+  destinatario: string | null;
+  direccion: string | null;
+  telefono: string | null;
+  estado: EstadoPedido;
+  cobro: string | number | null;
+  fecha: string | null;
+  fecha_entrega: string | null;
+  despacho_id: number | null;
+  despacho_fecha: string | null;
+  conductor: string | null;
+  placa: string | null;
+  cita_inicio: string | null;
+  cita_fin: string | null;
+}
+
+export interface ResumenMensajeria {
+  no_leidas: number;
+  mensajes_no_leidos: number;
+  requiere_apoyo: number;
+}

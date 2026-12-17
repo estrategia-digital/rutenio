@@ -9,6 +9,8 @@ import {
 import {
   Conversacion,
   ListaConversaciones,
+  PedidoConversacion,
+  ResumenMensajeria,
 } from '../interfaces/conversacion.interface';
 import {
   IniciarConversacionPayload,
@@ -76,5 +78,13 @@ export class MensajeriaApiService {
 
   iniciarConversacion(payload: IniciarConversacionPayload): Observable<IniciarConversacionRespuesta> {
     return this._http.post<IniciarConversacionRespuesta>('mensajeria/conversacion/iniciar/', payload);
+  }
+
+  resumen(): Observable<ResumenMensajeria> {
+    return this._http.getDetalle<ResumenMensajeria>('mensajeria/conversacion/resumen/');
+  }
+
+  obtenerPedido(conversacionId: number): Observable<{ pedido: PedidoConversacion | null }> {
+    return this._http.getDetalle<{ pedido: PedidoConversacion | null }>(`mensajeria/conversacion/${conversacionId}/pedido/`);
   }
 }
