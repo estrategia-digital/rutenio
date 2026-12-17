@@ -8,7 +8,7 @@
         <div class="flex items-baseline gap-2">
           <h2 class="text-[15px] font-semibold text-gray-800 tracking-tight">Mensajería</h2>
           <span class="text-xs text-gray-400 dark:text-gray-500 tabular-nums">
-            {{ conversaciones.length }} <span class="text-gray-400 dark:text-gray-500">abierta{{ conversaciones.length === 1 ? '' : 's' }}</span>
+            {{ conversaciones.length }} <span class="text-gray-400 dark:text-gray-500">{{ vistaLabel }}</span>
           </span>
         </div>
         <button type="button" (click)="abrirNueva()"
@@ -33,43 +33,39 @@
       </div>
     </div>
 
-    <div class="px-3 pb-2 flex items-center gap-1">
-      <button type="button" (click)="cambiarEstado('abierta')"
-              class="flex-1 text-[12px] font-medium rounded-full px-3 py-1 border transition"
-              [ngClass]="estadoFiltro === 'abierta'
+    <div class="px-3 pb-2 flex flex-wrap items-center gap-1.5">
+      <button type="button" (click)="cambiarVista('respondieron')"
+              class="text-[11px] font-medium rounded-full px-3 py-1 border transition"
+              [ngClass]="vista === 'respondieron'
                 ? 'bg-green-500 text-white border-green-500'
                 : 'bg-white dark:bg-gray-100 text-gray-600 border-gray-200 hover:border-green-300'">
-        Abiertas
+        Respondieron
       </button>
-      <button type="button" (click)="cambiarEstado('cerrada')"
-              class="flex-1 text-[12px] font-medium rounded-full px-3 py-1 border transition"
-              [ngClass]="estadoFiltro === 'cerrada'
-                ? 'bg-green-500 text-white border-green-500'
-                : 'bg-white dark:bg-gray-100 text-gray-600 border-gray-200 hover:border-green-300'">
-        Cerradas
-      </button>
-      <button type="button" (click)="cambiarEstado('')"
-              class="flex-1 text-[12px] font-medium rounded-full px-3 py-1 border transition"
-              [ngClass]="estadoFiltro === ''
-                ? 'bg-green-500 text-white border-green-500'
-                : 'bg-white dark:bg-gray-100 text-gray-600 border-gray-200 hover:border-green-300'">
-        Todas
-      </button>
-    </div>
-
-    <!-- Filtro: requieren apoyo (handoff de LOGY) -->
-    <div class="px-3 pb-2">
-      <button type="button" (click)="toggleSoloApoyo()"
-              class="inline-flex items-center gap-1.5 text-[12px] font-medium rounded-full px-3 py-1 border transition"
-              [ngClass]="soloApoyo
+      <button type="button" (click)="cambiarVista('apoyo')"
+              class="inline-flex items-center gap-1.5 text-[11px] font-medium rounded-full px-3 py-1 border transition"
+              [ngClass]="vista === 'apoyo'
                 ? 'bg-amber-500 text-white border-amber-500'
                 : 'bg-white dark:bg-gray-100 text-gray-600 border-gray-200 hover:border-amber-300'">
         🙋 Requieren apoyo
         <span *ngIf="requiereApoyoCount > 0"
               class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold"
-              [ngClass]="soloApoyo ? 'bg-white/25 text-white' : 'bg-amber-500 text-white'">
+              [ngClass]="vista === 'apoyo' ? 'bg-white/25 text-white' : 'bg-amber-500 text-white'">
           {{ requiereApoyoCount }}
         </span>
+      </button>
+      <button type="button" (click)="cambiarVista('todas')"
+              class="text-[11px] font-medium rounded-full px-3 py-1 border transition"
+              [ngClass]="vista === 'todas'
+                ? 'bg-green-500 text-white border-green-500'
+                : 'bg-white dark:bg-gray-100 text-gray-600 border-gray-200 hover:border-green-300'">
+        Todas
+      </button>
+      <button type="button" (click)="cambiarVista('cerradas')"
+              class="text-[11px] font-medium rounded-full px-3 py-1 border transition"
+              [ngClass]="vista === 'cerradas'
+                ? 'bg-green-500 text-white border-green-500'
+                : 'bg-white dark:bg-gray-100 text-gray-600 border-gray-200 hover:border-green-300'">
+        Cerradas
       </button>
     </div>
 
