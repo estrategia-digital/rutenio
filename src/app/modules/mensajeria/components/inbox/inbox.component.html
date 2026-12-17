@@ -379,6 +379,15 @@
           </span>
         </div>
 
+        <div *ngIf="conv.estado === 'abierta' && !ventana24hVencida"
+             class="flex gap-1.5 overflow-x-auto pb-2">
+          <button *ngFor="let r of respuestasRapidas" type="button"
+                  (click)="usarRespuestaRapida(r.texto)"
+                  class="shrink-0 text-[12px] text-gray-600 bg-gray-50 dark:bg-gray-100 border border-gray-200 dark:border-gray-200 rounded-full px-3 py-1 hover:border-green-400 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-500/10 transition whitespace-nowrap">
+            {{ r.label }}
+          </button>
+        </div>
+
         <div *ngIf="conv.estado === 'abierta' && !ventana24hVencida" class="flex items-center gap-2">
           <button type="button"
                   (click)="abrirEnvioPlantilla()"
@@ -391,7 +400,7 @@
           </button>
 
           <div class="flex-1 relative">
-            <input type="text" [formControl]="controlTexto"
+            <input type="text" [formControl]="controlTexto" #campoTexto
                    placeholder="Escribir mensaje..."
                    autocomplete="off"
                    (keydown.enter)="$event.preventDefault(); enviar()"

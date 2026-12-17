@@ -44,6 +44,16 @@ export default class InboxComponent implements OnInit, AfterViewChecked {
   private _ultimaConversacionId: number | null = null;
 
   @ViewChild('mensajesContenedor') mensajesContenedor?: ElementRef<HTMLDivElement>;
+  @ViewChild('campoTexto') campoTexto?: ElementRef<HTMLInputElement>;
+
+  readonly respuestasRapidas: { label: string; texto: string }[] = [
+    { label: '👋 Saludo', texto: '¡Hola! 😊 ¿En qué te puedo ayudar?' },
+    { label: '🚚 En camino', texto: 'Tu pedido va en camino, pronto llega a tu dirección. ¡Gracias por tu paciencia! 🙏' },
+    { label: '📍 Confirmar dirección', texto: '¿Me confirmás la dirección de entrega, por favor?' },
+    { label: '🔎 Verificando', texto: 'Dame un momento, verifico y te cuento enseguida. 🙏' },
+    { label: '🙌 Gracias', texto: '¡Gracias a vos! Que tengas un buen día. 🙌' },
+    { label: '🙏 Disculpa', texto: 'Lamentamos el inconveniente. Ya lo estamos revisando para ayudarte.' },
+  ];
 
   conversaciones: Conversacion[] = [];
   conversacionActiva: Conversacion | null = null;
@@ -270,6 +280,12 @@ export default class InboxComponent implements OnInit, AfterViewChecked {
         this._cdr.detectChanges();
       },
     });
+  }
+
+  usarRespuestaRapida(texto: string): void {
+    this.controlTexto.setValue(texto);
+    this._cdr.detectChanges();
+    setTimeout(() => this.campoTexto?.nativeElement.focus(), 0);
   }
 
   enviar(): void {
