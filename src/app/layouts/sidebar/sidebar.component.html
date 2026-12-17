@@ -87,6 +87,13 @@
             >
               {{ menu.nombre }}
             </span>
+            @if (menu.link === '/mensajeria' && (noLeidas$ | async); as noLeidas) {
+            <span
+              class="ml-auto inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold leading-none"
+            >
+              {{ noLeidas > 99 ? '99+' : noLeidas }}
+            </span>
+            }
           </div>
         </div>
         } @else {

@@ -15,9 +15,10 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, filter, interval, merge, startWith, Subject, switchMap, takeUntil } from 'rxjs';
 import { MensajeriaApiService } from '../../servicios/mensajeria-api.service';
-import { Conversacion } from '../../interfaces/conversacion.interface';
+import { Conversacion, PedidoConversacion } from '../../interfaces/conversacion.interface';
 import { Mensaje } from '../../interfaces/mensaje.interface';
 import { AlertaService } from '../../../../common/services/alerta.service';
+import { MensajeriaBadgeService } from '../../servicios/mensajeria-badge.service';
 import { NuevaConversacionModalComponent } from '../nueva-conversacion-modal/nueva-conversacion-modal.component';
 import { EnviarPlantillaModalComponent } from '../enviar-plantilla-modal/enviar-plantilla-modal.component';
 
@@ -35,6 +36,7 @@ export default class InboxComponent implements OnInit, AfterViewChecked {
   private _alerta = inject(AlertaService);
   private _cdr = inject(ChangeDetectorRef);
   private _destroyRef = inject(DestroyRef);
+  private _badge = inject(MensajeriaBadgeService);
 
   private _detenerMensajes$ = new Subject<void>();
   private _scrollPendiente = false;
@@ -45,6 +47,7 @@ export default class InboxComponent implements OnInit, AfterViewChecked {
 
   conversaciones: Conversacion[] = [];
   conversacionActiva: Conversacion | null = null;
+  pedido: PedidoConversacion | null = null;
   mensajes: Mensaje[] = [];
   cargandoConversaciones = true;
   cargandoMensajes = false;
@@ -179,22 +182,68 @@ export default class InboxComponent implements OnInit, AfterViewChecked {
 
   seleccionar(conv: Conversacion): void {
     this.conversacionActiva = conv;
+    this.pedido = null;
     this.mensajes = [];
     this._ultimoLenMensajes = 0;
     this._ultimaConversacionId = conv.id;
     this._scrollPendiente = true;
     this._detenerMensajes$.next();
     this._iniciarPollingMensajes(conv.id);
+    this._cargarPedido(conv.id);
     if (conv.no_leidos > 0) {
       this._api.marcarLeido(conv.id).subscribe(() => {
         conv.no_leidos = 0;
+        this._badge.refrescar();
         this._cdr.detectChanges();
       });
     }
   }
 
+  private _cargarPedido(conversacionId: number): void {
+    this._api.obtenerPedido(conversacionId).subscribe({
+      next: (resp) => {
+        if (this.conversacionActiva?.id === conversacionId) {
+          this.pedido = resp.pedido;
+          this._cdr.detectChanges();
+        }
+      },
+      error: () => undefined,
+    });
+  }
+
+  estadoPedidoTexto(estado: PedidoConversacion['estado']): string {
+    const mapa: Record<PedidoConversacion['estado'], string> = {
+      pendiente: 'Pendiente',
+      en_ruta: 'En ruta',
+      entregado: 'Entregado',
+      novedad: 'Con novedad',
+    };
+    return mapa[estado] || estado;
+  }
+
+  estadoPedidoClase(estado: PedidoConversacion['estado']): string {
+    const mapa: Record<PedidoConversacion['estado'], string> = {
+      pendiente: 'text-gray-600',
+      en_ruta: 'text-blue-700',
+      entregado: 'text-green-700',
+      novedad: 'text-amber-700',
+    };
+    return mapa[estado] || 'text-gray-600';
+  }
+
+  estadoPedidoPunto(estado: PedidoConversacion['estado']): string {
+    const mapa: Record<PedidoConversacion['estado'], string> = {
+      pendiente: 'bg-gray-400',
+      en_ruta: 'bg-blue-500',
+      entregado: 'bg-green-500',
+      novedad: 'bg-amber-500',
+    };
+    return mapa[estado] || 'bg-gray-400';
+  }
+
   volverALista(): void {
     this.conversacionActiva = null;
+    this.pedido = null;
     this._detenerMensajes$.next();
     this._cdr.detectChanges();
   }
