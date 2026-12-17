@@ -72,9 +72,7 @@ export class VisitaImportarPorComplementoComponent extends General {
       // Zona de Semantica: filtra en el origen (elegir una zona trae todas sus
       // guias). Reemplaza al viejo filtro por franjas (zona de ruteo local).
       zona_destino: new FormControl<string | null>(null),
-      // Requerido: para Semantica es el ID que define QUE lote traer; sin el, el
-      // import trae 0 o falla. Es el identificador principal, no un filtro.
-      codigo_despacho: new FormControl(null, Validators.required),
+      codigo_despacho: new FormControl(null),
       complemento: new FormControl(null, Validators.required),
     },
     { validators: [this.validarRango(), this.validarRangoFecha()] }
@@ -194,7 +192,9 @@ export class VisitaImportarPorComplementoComponent extends General {
             const r = await this.alerta.confirmar({
               titulo: 'No se encontraron guias pendientes',
               texto:
-                `El despacho ${codigo_despacho} no devolvio guias pendientes. ` +
+                (codigo_despacho
+                  ? `El despacho ${codigo_despacho} no devolvio guias pendientes. `
+                  : 'No se encontraron guias pendientes. ') +
                 'Puede que ya esten despachadas en el origen. ' +
                 '¿Traerlas de todas maneras?',
               textoBotonCofirmacion: 'Importar de todas maneras',
