@@ -51,7 +51,7 @@ export default class InboxComponent implements OnInit, AfterViewChecked {
   enviando = false;
   controlTexto = new FormControl('');
   controlBusqueda = new FormControl('');
-  vista: VistaInbox = 'respondieron';
+  vista: VistaInbox = 'todas';
   private _recargar$ = new Subject<void>();
   modalNuevaAbierto = false;
   modalEnviarPlantillaAbierto = false;
