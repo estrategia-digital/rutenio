@@ -11,6 +11,7 @@ export interface Conversacion {
   ultimo_mensaje_fecha: string | null;
   no_leidos: number;
   requiere_apoyo: boolean;
+  pendiente_respuesta?: boolean;
   fecha_ventana_24h: string | null;
   fecha: string;
   fecha_actualizacion: string;
