@@ -81,16 +81,17 @@ export default class ContenedorAdminEntregasComponent implements OnInit {
       });
   }
 
-  descargarExcel() {
+  descargarExcel(formato: 'xlsx' | 'xlsx_detalle' = 'xlsx') {
     if (!this.fechaDesde || !this.fechaHasta) return;
     this.descargando = true;
+    const prefijo = formato === 'xlsx_detalle' ? 'detalle_entregas' : 'entregas';
     this.http
       .get(`${environment.url_api}/contenedor/contenedor/admin-entregas/`, {
         headers: this.headers,
         params: {
           fecha_desde: this.fechaDesde,
           fecha_hasta: this.fechaHasta,
-          formato: 'xlsx',
+          formato,
         },
         responseType: 'blob',
         observe: 'response',
@@ -102,7 +103,7 @@ export default class ContenedorAdminEntregasComponent implements OnInit {
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `entregas_${this.fechaDesde}_${this.fechaHasta}.xlsx`;
+            a.download = `${prefijo}_${this.fechaDesde}_${this.fechaHasta}.xlsx`;
             a.click();
             window.URL.revokeObjectURL(url);
           }
