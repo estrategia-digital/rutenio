@@ -34,6 +34,13 @@
     </div>
 
     <div class="px-3 pb-2 flex flex-wrap items-center gap-1.5">
+      <button type="button" (click)="cambiarVista('pendiente')"
+              class="text-[11px] font-medium rounded-full px-3 py-1 border transition"
+              [ngClass]="vista === 'pendiente'
+                ? 'bg-green-500 text-white border-green-500'
+                : 'bg-white dark:bg-gray-100 text-gray-600 border-gray-200 hover:border-green-300'">
+        Pendiente
+      </button>
       <button type="button" (click)="cambiarVista('respondieron')"
               class="text-[11px] font-medium rounded-full px-3 py-1 border transition"
               [ngClass]="vista === 'respondieron'

@@ -22,7 +22,7 @@ import { MensajeriaBadgeService } from '../../servicios/mensajeria-badge.service
 import { NuevaConversacionModalComponent } from '../nueva-conversacion-modal/nueva-conversacion-modal.component';
 import { EnviarPlantillaModalComponent } from '../enviar-plantilla-modal/enviar-plantilla-modal.component';
 
-type VistaInbox = 'respondieron' | 'apoyo' | 'todas' | 'cerradas';
+type VistaInbox = 'pendiente' | 'respondieron' | 'apoyo' | 'todas' | 'cerradas';
 
 @Component({
   selector: 'app-mensajeria-inbox',
@@ -64,7 +64,7 @@ export default class InboxComponent implements OnInit, AfterViewChecked {
   enviando = false;
   controlTexto = new FormControl('');
   controlBusqueda = new FormControl('');
-  vista: VistaInbox = 'respondieron';
+  vista: VistaInbox = 'pendiente';
   private _recargar$ = new Subject<void>();
   modalNuevaAbierto = false;
   modalEnviarPlantillaAbierto = false;
@@ -118,6 +118,10 @@ export default class InboxComponent implements OnInit, AfterViewChecked {
   private _paramsLista(): Record<string, string> {
     const params: Record<string, string> = {};
     switch (this.vista) {
+      case 'pendiente':
+        params['estado'] = 'abierta';
+        params['pendiente_respuesta'] = 'true';
+        break;
       case 'respondieron':
         params['estado'] = 'abierta';
         params['respondida'] = 'true';
@@ -171,6 +175,7 @@ export default class InboxComponent implements OnInit, AfterViewChecked {
     const n = this.conversaciones.length;
     const plural = n === 1 ? '' : 's';
     switch (this.vista) {
+      case 'pendiente': return n === 1 ? 'pendiente' : 'pendientes';
       case 'respondieron': return n === 1 ? 'respondió' : 'respondieron';
       case 'apoyo': return `requiere${plural} apoyo`;
       case 'cerradas': return `cerrada${plural}`;
