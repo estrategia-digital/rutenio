@@ -121,6 +121,7 @@ export default class InboxComponent implements OnInit, AfterViewChecked {
       case 'pendiente':
         params['estado'] = 'abierta';
         params['pendiente_respuesta'] = 'true';
+        params['ordering'] = 'ultimo_mensaje_fecha';
         break;
       case 'respondieron':
         params['estado'] = 'abierta';
@@ -461,6 +462,31 @@ export default class InboxComponent implements OnInit, AfterViewChecked {
     if (sameDay(f, ayer)) return 'Ayer';
     const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
     return `${f.getDate()} ${meses[f.getMonth()]}`;
+  }
+
+  get vistaEsPendiente(): boolean {
+    return this.vista === 'pendiente';
+  }
+
+  esperaTexto(conv: Conversacion): string {
+    const fecha = conv.ultimo_mensaje_fecha;
+    if (!fecha) return '';
+    const min = Math.floor((Date.now() - new Date(fecha).getTime()) / 60000);
+    if (min < 1) return 'ahora';
+    if (min < 60) return `${min} min`;
+    const horas = Math.floor(min / 60);
+    if (horas < 24) return `${horas} h`;
+    const dias = Math.floor(horas / 24);
+    return `${dias} d`;
+  }
+
+  esperaClase(conv: Conversacion): string {
+    const fecha = conv.ultimo_mensaje_fecha;
+    if (!fecha) return 'bg-gray-100 text-gray-600';
+    const min = Math.floor((Date.now() - new Date(fecha).getTime()) / 60000);
+    if (min >= 120) return 'bg-red-100 text-red-700';
+    if (min >= 30) return 'bg-amber-100 text-amber-700';
+    return 'bg-green-100 text-green-700';
   }
 
   mostrarSeparadorFecha(indice: number): boolean {

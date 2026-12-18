@@ -126,7 +126,16 @@
             <span class="font-semibold text-[14px] text-gray-800 truncate">
               {{ conv.cliente_nombre || conv.cliente_telefono }}
             </span>
-            <span *ngIf="conv.ultimo_mensaje_fecha"
+            <span *ngIf="vistaEsPendiente && conv.ultimo_mensaje_fecha"
+                  class="shrink-0 inline-flex items-center gap-1 text-[10px] font-semibold rounded-full px-1.5 py-0.5 tabular-nums"
+                  [ngClass]="esperaClase(conv)"
+                  title="Tiempo que el cliente lleva esperando respuesta">
+              <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+              </svg>
+              {{ esperaTexto(conv) }}
+            </span>
+            <span *ngIf="!vistaEsPendiente && conv.ultimo_mensaje_fecha"
                   class="shrink-0 text-[11px] tabular-nums"
                   [ngClass]="conv.no_leidos > 0 ? 'text-green-600 dark:text-green-400 font-semibold' : 'text-gray-400 dark:text-gray-500'">
               {{ conv.ultimo_mensaje_fecha | date:'HH:mm' }}
@@ -145,6 +154,14 @@
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
                 </svg>
                 V#{{ conv.visita_id }}
+              </span>
+              <span *ngIf="conv.asignada_a__nombre"
+                    class="shrink-0 inline-flex items-center gap-1 text-[10px] font-medium text-violet-700 dark:text-violet-400 bg-violet-50 dark:bg-violet-500/10 border border-violet-100 dark:border-violet-500/30 rounded px-1.5 py-0.5 max-w-[90px]"
+                    [title]="'Atendida por ' + conv.asignada_a__nombre">
+                <svg class="w-2.5 h-2.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                </svg>
+                <span class="truncate">{{ conv.asignada_a__nombre }}</span>
               </span>
               <span class="text-[12.5px] text-gray-500 truncate">
                 <span *ngIf="conv.ultimo_mensaje_preview && conv.ultimo_mensaje_entrante === false"
@@ -219,6 +236,13 @@
           </div>
           <div class="flex items-center gap-2 mt-0.5">
             <span class="text-[12px] text-gray-500 font-mono">{{ conv.cliente_telefono }}</span>
+            <span *ngIf="conv.asignada_a__nombre"
+                  class="inline-flex items-center gap-1 text-[10px] font-medium text-violet-700 dark:text-violet-400 bg-violet-50 dark:bg-violet-500/10 border border-violet-100 dark:border-violet-500/30 rounded px-1.5 py-0.5">
+              <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+              </svg>
+              Atendida por {{ conv.asignada_a__nombre }}
+            </span>
             <span *ngIf="conv.visita_id"
                   class="inline-flex items-center gap-1 text-[10px] font-medium text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/30 rounded px-1.5 py-0.5">
               <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
