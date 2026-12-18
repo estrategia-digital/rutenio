@@ -24,13 +24,21 @@
           }
           Consultar
         </button>
-        <button (click)="descargarExcel()" [disabled]="descargando || empresas.length === 0" class="btn btn-sm btn-light gap-1.5">
+        <button (click)="descargarExcel('xlsx')" [disabled]="descargando || empresas.length === 0" class="btn btn-sm btn-light gap-1.5">
           @if (descargando) {
             <span class="animate-spin inline-block w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full"></span>
           } @else {
             <i class="ki-filled ki-file-down text-xs"></i>
           }
           Excel
+        </button>
+        <button (click)="descargarExcel('xlsx_detalle')" [disabled]="descargando || empresas.length === 0" class="btn btn-sm btn-light gap-1.5">
+          @if (descargando) {
+            <span class="animate-spin inline-block w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full"></span>
+          } @else {
+            <i class="ki-filled ki-file-down text-xs"></i>
+          }
+          Detalle
         </button>
       </div>
     </div>
